@@ -284,28 +284,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // --- LIVE PREVIEW LOGIC ---
-    const titleInput = document.getElementById('news-title');
-    const previewTitle = document.getElementById('live-preview-title');
-    const previewContent = document.getElementById('live-preview-content');
-    const previewDate = document.getElementById('live-preview-date-text');
-
-    // Mocks initial date and time
-    const now = new Date();
-    previewDate.textContent = now.toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' });
-
-    titleInput.addEventListener('input', () => {
-        previewTitle.textContent = titleInput.value || 'Tytuł ogłoszenia';
-    });
-
-    quill.on('text-change', function () {
-        const html = quill.root.innerHTML;
-        if (quill.getText().trim() === '') {
-            previewContent.innerHTML = 'Twój sformatowany tekst pojawi się tutaj...';
-        } else {
-            previewContent.innerHTML = html;
-        }
-    });
 
     // News Submit (Add / Edit)
     document.getElementById('news-form').addEventListener('submit', async (e) => {
@@ -362,9 +340,6 @@ document.addEventListener('DOMContentLoaded', () => {
         quill.root.innerHTML = '';
         formBtn.textContent = 'Zapisz Publikację';
         cancelEditBtn.style.display = 'none';
-
-        // Trigger live preview reset
-        document.getElementById('news-title').dispatchEvent(new Event('input'));
     };
 
     cancelEditBtn.addEventListener('click', cancelEditing);
@@ -380,7 +355,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     quill.root.innerHTML = newsItem.content;
                     formBtn.textContent = 'Zapisz zmiany (Edycja)';
                     cancelEditBtn.style.display = 'inline-block';
-                    document.getElementById('news-title').dispatchEvent(new Event('input'));
 
                     // Scroll up smoothly
                     document.querySelector('.admin-container').scrollIntoView({ behavior: 'smooth' });

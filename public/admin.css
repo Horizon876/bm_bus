@@ -87,6 +87,7 @@
 
         /* Modern Tabs */
         .tab-buttons {
+
             display: flex;
             gap: 8px;
             margin-bottom: 30px;
@@ -107,6 +108,7 @@
             transition: all 0.2s ease;
             flex: 1;
             text-align: center;
+            font-family: 'Montserrat', sans-serif;
         }
 
         .tab-btn:hover {
@@ -331,17 +333,6 @@
             font-size: 1rem;
         }
 
-        .preview-resizable {
-            resize: both;
-            overflow: auto;
-            border: 2px dashed #cbd5e1;
-            padding: 10px;
-            border-radius: var(--radius-btn);
-            background: #f8fafc;
-            min-height: 250px;
-            margin-bottom: 20px;
-            max-width: 100%;
-        }
 
         .schedule-row {
             display: flex;
@@ -461,15 +452,15 @@
         }
 
         .sortable-ghost {
-            opacity: 0.2;
-            background-color: var(--admin-accent) !important;
-            border: 2px dashed var(--admin-primary) !important;
+            opacity: 0.4;
+            background-color: #f1f5f9 !important;
+            border: 1px dashed var(--admin-primary) !important;
+            transition: none !important;
         }
 
         .sortable-chosen {
             background-color: #fff !important;
             box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1) !important;
-            transform: scale(1.01);
         }
 
         .sortable-drag {
@@ -479,7 +470,8 @@
         }
 
         /* FAQ & Stops Management Styling */
-        .faq-admin-item, .stop-item {
+        .faq-admin-item,
+        .stop-item {
             display: flex;
             align-items: center;
             padding: 16px;
@@ -491,13 +483,15 @@
             gap: 16px;
         }
 
-        .faq-admin-item:hover, .stop-item:hover {
+        .faq-admin-item:hover,
+        .stop-item:hover {
             background: white;
             border-color: var(--admin-accent);
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
         }
 
-        .faq-admin-drag, .drag-handle {
+        .faq-admin-drag,
+        .drag-handle {
             cursor: grab;
             color: var(--admin-text-light);
             display: flex;
@@ -508,12 +502,14 @@
             transition: background 0.2s;
         }
 
-        .faq-admin-drag:hover, .drag-handle:hover {
+        .faq-admin-drag:hover,
+        .drag-handle:hover {
             background: #e2e8f0;
             color: var(--admin-primary);
         }
 
-        .faq-admin-drag:active, .drag-handle:active {
+        .faq-admin-drag:active,
+        .drag-handle:active {
             cursor: grabbing;
         }
 
@@ -539,7 +535,8 @@
             overflow: hidden;
         }
 
-        .faq-admin-actions, .stop-actions {
+        .faq-admin-actions,
+        .stop-actions {
             display: flex;
             gap: 8px;
             margin-left: auto;
@@ -548,4 +545,4 @@
         .stop-name {
             font-weight: 600;
             color: var(--admin-primary);
-        }
+        }

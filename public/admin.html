@@ -211,43 +211,14 @@
                     </form>
                 </div>
 
-                <hr style="border: 0; border-top: 1px solid var(--admin-border);">
+                <hr style="margin: 40px 0; border: 0; border-top: 1px solid var(--admin-border);">
 
-                <!-- Live Preview z Resize -->
                 <div>
-                    <h3 style="margin-bottom: 5px;">Podgląd na żywo 1:1</h3>
-                    <p style="margin-bottom: 20px; color: var(--admin-text-light);">Złap za prawy dolny róg i
-                        przeciągnij okno, by sprawdzić jak tekst układa się na różnych rozmiarach (telefon, tablet).</p>
-
-                    <!-- Resizable Window -->
-                    <div class="preview-resizable">
-                        <div class="news-item" id="live-preview-card" style="margin: 0;">
-                            <h3 class="news-title" id="live-preview-title">Tytuł ogłoszenia</h3>
-                            <div class="news-meta">
-                                <span class="news-date">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
-                                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                        stroke-linejoin="round">
-                                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                                        <line x1="16" y1="2" x2="16" y2="6"></line>
-                                        <line x1="8" y1="2" x2="8" y2="6"></line>
-                                        <line x1="3" y1="10" x2="21" y2="10"></line>
-                                    </svg>
-                                    <span id="live-preview-date-text"></span>
-                                </span>
-                            </div>
-                            <div class="news-content-text" id="live-preview-content">Twój tekst i formatowanie pojawią
-                                się tutaj natychmiast...</div>
-                        </div>
+                    <h3 style="margin-bottom: 20px;">Zarządzaj opublikowanymi wiadomościami</h3>
+                    <div id="news-list">
+                        <!-- Lista aktualności ładuje się dynamicznie -->
                     </div>
                 </div>
-            </div>
-
-            <hr style="margin: 40px 0; border: 0; border-top: 1px solid var(--admin-border);">
-
-            <h3 style="margin-bottom: 20px;">Zarządzaj opublikowanymi wiadomościami</h3>
-            <div id="news-list">
-                <!-- Lista aktualności ładuje się dynamicznie -->
             </div>
         </div>
 

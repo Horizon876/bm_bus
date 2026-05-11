@@ -140,33 +140,40 @@ async function fetchSchedule() {
 }
 
 let allNewsClient = [];
-let currentNewsIndex = 2; // initial limit
+let currentPage = 1;
+const newsPerPage = 3; // Number of news per page
 
 async function fetchNews() {
     try {
         const response = await fetch('/api/news');
         allNewsClient = await response.json();
-        const container = document.getElementById('news-container');
         
         if (allNewsClient.length === 0) {
+            const container = document.getElementById('news-container');
             container.innerHTML = '<p class="text-center">Obecnie brak nowych komunikatów.</p>';
             return;
         }
 
-        renderNewsClient(container);
+        // Detect page from URL
+        const params = new URLSearchParams(window.location.search);
+        const pageFromUrl = parseInt(params.get('p')) || 1;
+        
+        window.renderNewsPage(pageFromUrl, true);
     } catch (error) {
         console.error("Error fetching news:", error);
     }
 }
 
-function renderNewsClient(container) {
-    const visibleNews = allNewsClient.slice(0, currentNewsIndex);
-    
-    // Check if the Zobacz więcej button already exists to prevent duplication
-    let loadMoreBtn = document.getElementById('load-more-news-btn');
-    if (loadMoreBtn) {
-        loadMoreBtn.remove();
-    }
+window.renderNewsPage = (page, isInitial = false) => {
+    const totalPages = Math.ceil(allNewsClient.length / newsPerPage);
+    if (page < 1) page = 1;
+    if (page > totalPages && totalPages > 0) page = totalPages;
+
+    currentPage = page;
+    const container = document.getElementById('news-container');
+    const start = (page - 1) * newsPerPage;
+    const end = start + newsPerPage;
+    const visibleNews = allNewsClient.slice(start, end);
 
     container.innerHTML = visibleNews.map(item => {
         let dateObj = new Date(item.date);
@@ -197,24 +204,82 @@ function renderNewsClient(container) {
         `;
     }).join('');
 
-    // Append load more button if there's more to show
-    if (currentNewsIndex < allNewsClient.length) {
-        loadMoreBtn = document.createElement('button');
-        loadMoreBtn.id = 'load-more-news-btn';
-        loadMoreBtn.className = 'btn-primary';
-        loadMoreBtn.style.display = 'block';
-        loadMoreBtn.style.margin = '30px auto 0';
-        loadMoreBtn.style.padding = '12px 30px';
-        loadMoreBtn.textContent = 'Pokaż wcześniejsze';
-        
-        loadMoreBtn.addEventListener('click', () => {
-            currentNewsIndex += 3;
-            renderNewsClient(container);
-        });
+    renderPaginationControls();
+    
+    // Update URL without reload
+    if (!isInitial) {
+        const url = new URL(window.location);
+        if (page === 1) {
+            url.searchParams.delete('p');
+        } else {
+            url.searchParams.set('p', page);
+        }
+        window.history.pushState({}, '', url);
 
-        container.after(loadMoreBtn);
+        // Smooth scroll to news top
+        if (window.scrollY > container.offsetTop) {
+            container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
     }
 }
+
+function renderPaginationControls() {
+    const totalPages = Math.ceil(allNewsClient.length / newsPerPage);
+    let paginationContainer = document.getElementById('news-pagination');
+    
+    if (!paginationContainer) {
+        paginationContainer = document.createElement('div');
+        paginationContainer.id = 'news-pagination';
+        paginationContainer.className = 'pagination-container';
+        document.getElementById('news-container').after(paginationContainer);
+    }
+
+    if (totalPages <= 1) {
+        paginationContainer.innerHTML = '';
+        return;
+    }
+
+    let html = `
+        <div class="pagination-controls">
+            <button class="pagination-btn" ${currentPage === 1 ? 'disabled' : ''} onclick="window.renderNewsPage(${currentPage - 1})" aria-label="Poprzednia strona">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+    `;
+
+    // Page numbers with stable range logic
+    const range = 1; 
+    for (let i = 1; i <= totalPages; i++) {
+        // Show first, last, and range around current
+        if (i === 1 || i === totalPages || (i >= currentPage - range && i <= currentPage + range)) {
+            html += `<button class="pagination-btn ${i === currentPage ? 'active' : ''}" onclick="window.renderNewsPage(${i})">${i}</button>`;
+        } 
+        // Show ellipsis if there is a gap of more than 1
+        else if (i === currentPage - range - 1 || i === currentPage + range + 1) {
+            // If the gap is exactly 1 page (e.g. 1 ... 3), we could just show the page, 
+            // but the current range logic with i === 1 and range=1 handles most cases.
+            html += `<span class="pagination-ellipsis">...</span>`;
+        }
+    }
+
+    html += `
+            <button class="pagination-btn" ${currentPage === totalPages ? 'disabled' : ''} onclick="window.renderNewsPage(${currentPage + 1})" aria-label="Następna strona">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+        </div>
+    `;
+
+    paginationContainer.innerHTML = html;
+}
+
+// Handle browser back/forward buttons
+window.addEventListener('popstate', () => {
+    if (allNewsClient.length > 0) {
+        const params = new URLSearchParams(window.location.search);
+        const page = parseInt(params.get('p')) || 1;
+        window.renderNewsPage(page, true);
+    }
+});
+
 
 document.addEventListener('DOMContentLoaded', () => {
     // Current year in footer
@@ -566,3 +631,38 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 });
+
+// --- Cookie Banner Logic ---
+function initCookieBanner() {
+    if (localStorage.getItem('cookies-accepted')) return;
+
+    const banner = document.createElement('div');
+    banner.className = 'cookie-banner';
+    banner.id = 'cookie-banner';
+    banner.innerHTML = `
+        <h4>Pliki cookies</h4>
+        <p>Nasza witryna korzysta z plików cookies w celu poprawy jakości obsługi oraz do celów analitycznych (Google Analytics). Szczegóły znajdziesz w naszej <a href="/prywatnosc.html">Polityce Prywatności</a>.</p>
+        <div class="cookie-btns">
+            <button class="btn-accept" id="cookie-accept">Ok, Akceptuję</button>
+        </div>
+    `;
+    document.body.appendChild(banner);
+
+    // Trigger animation
+    setTimeout(() => {
+        banner.classList.add('active');
+    }, 1000);
+
+    document.getElementById('cookie-accept').addEventListener('click', () => {
+        localStorage.setItem('cookies-accepted', 'true');
+        banner.classList.remove('active');
+        setTimeout(() => banner.remove(), 500);
+    });
+}
+
+// Start cookie logic when ready
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initCookieBanner);
+} else {
+    initCookieBanner();
+}
